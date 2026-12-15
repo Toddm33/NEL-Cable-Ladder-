@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FRN4 Layout" />
+  <title>FRN4-900 Site Support Layout</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Sticky Mobile/Desktop Header (hidden in print) -->
+  <header class="app-header no-print">
+    <div class="header-left">
+      <div class="app-title">FRN4-900 Site Layout</div>
+      <div class="app-subtitle">NEL 2,080 mm Ceiling · Detail B Foot · All mm</div>
+    </div>
+    <div class="header-actions">
+      <span id="offline-pill" class="pill pill-neutral" title="Offline cache status">Checking…</span>
+      <button id="btn-print" class="btn btn-primary" type="button">
+        <span class="btn-icon">⎙</span> Print / PDF
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Interactive App Container (hidden in print) -->
+  <main class="container no-print">
+    <!-- 1. Primary Site Controls -->
+    <section class="card controls-card">
+      <div class="controls-grid">
+        <div class="field-group">
+          <label for="input-start" class="field-label">
+            Ladder Start from Concrete Panel Start (0 mm) <span class="unit">(mm)</span>
+          </label>
+          <div class="input-row">
+            <button id="btn-start-minus" class="btn btn-step" type="button" aria-label="Decrease start by 50 mm">−50</button>
+            <input id="input-start" type="number" inputmode="decimal" step="5" value="1640" class="num-input" />
+            <button id="btn-start-plus" class="btn btn-step" type="button" aria-label="Increase start by 50 mm">+50</button>
+            <button id="btn-auto-start" class="btn btn-secondary" type="button" title="Sweep [0, 2080) mm for best uncut start">
+              Auto Best
+            </button>
+          </div>
+          <div id="start-cch-hint" class="field-hint"></div>
+        </div>
+
+        <div class="field-group">
+          <label for="input-length" class="field-label">
+            Total Run Length <span class="unit">(mm)</span>
+          </label>
+          <div class="input-row">
+            <input id="input-length" type="number" inputmode="decimal" min="600" max="150000" step="10" value="12000" class="num-input" />
+            <div class="seg-toggle" role="group" aria-label="Ladder cut mode">
+              <button id="btn-cuts-allow" type="button" class="seg-btn active">Allow Cuts</button>
+              <button id="btn-cuts-none" type="button" class="seg-btn">No Cuts</button>
+            </div>
+          </div>
+          <div class="chip-row" id="length-presets">
+            <button type="button" class="chip" data-len="6000">6 m</button>
+            <button type="button" class="chip active" data-len="12000">12 m</button>
+            <button type="button" class="chip" data-len="18000">18 m</button>
+            <button type="button" class="chip" data-len="24000">24 m</button>
+            <button type="button" class="chip" data-len="30000">30 m</button>
+            <button type="button" class="chip" data-len="50000">50 m</button>
+          </div>
+          <div id="cut-mode-hint" class="field-hint hidden"></div>
+        </div>
+      </div>
+
+      <!-- Blocked Posts / Site Obstacles Bar -->
+      <div class="obstacles-bar">
+        <div class="obstacles-head">
+          <span class="obstacles-title">Site Obstacles &amp; Blocked Posts</span>
+          <div class="obstacles-btns">
+            <button id="btn-toggle-obs-form" type="button" class="btn btn-sm btn-outline">+ Add Range</button>
+            <button id="btn-clear-obs" type="button" class="btn btn-sm btn-ghost hidden">Clear All</button>
+          </div>
+        </div>
+        <div id="obstacles-chips" class="chip-row">
+          <span class="muted-text">None — tap any post on the plan or table below to block &amp; re-solve around a clash.</span>
+        </div>
+        <form id="obs-form" class="obs-form hidden">
+          <div class="obs-form-grid">
+            <label>
+              From (+mm from Start)
+              <input id="obs-from" type="number" inputmode="decimal" step="10" placeholder="e.g. 4200" required />
+            </label>
+            <label>
+              To (+mm from Start)
+              <input id="obs-to" type="number" inputmode="decimal" step="10" placeholder="e.g. 4700" required />
+            </label>
+            <label>
+              Label (optional)
+              <input id="obs-label" type="text" placeholder="Fire pipe / Light" maxlength="24" />
+            </label>
+            <div class="obs-form-actions">
+              <button type="submit" class="btn btn-amber">Add Block</button>
+              <button id="btn-cancel-obs" type="button" class="btn btn-ghost">Cancel</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Collapsible Locked Hardware & Constraints Settings Drawer -->
+      <details id="settings-drawer" class="settings-drawer">
+        <summary class="settings-summary">
+          <span>Hardware &amp; Constraints (NEL Defaults)</span>
+          <span id="settings-lock-badge" class="pill pill-locked">🔒 Locked</span>
+        </summary>
+        <div class="settings-body">
+          <div class="settings-toolbar">
+            <button id="btn-toggle-lock" type="button" class="btn btn-sm btn-outline">🔓 Unlock to Edit</button>
+            <button id="btn-reset-defaults" type="button" class="btn btn-sm btn-ghost">Reset NEL Defaults</button>
+          </div>
+
+          <div class="settings-grid">
+            <div class="setting-item setting-highlight">
+              <label for="cfg-rung-pitch">Ladder Rung Pitch / Spacing (mm)</label>
+              <div class="input-row">
+                <input id="cfg-rung-pitch" type="number" inputmode="decimal" min="100" max="600" step="10" value="300" disabled />
+              </div>
+              <div class="chip-row" id="rung-pitch-presets">
+                <button type="button" class="chip chip-sm" data-pitch="200" disabled>200</button>
+                <button type="button" class="chip chip-sm" data-pitch="250" disabled>250</button>
+                <button type="button" class="chip chip-sm active" data-pitch="300" disabled>300</button>
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <label for="cfg-rung-width">Rung Width (mm)</label>
+              <input id="cfg-rung-width" type="number" inputmode="decimal" min="15" max="100" step="1" value="40" disabled />
+            </div>
+
+            <div class="setting-item">
+              <label for="cfg-ladder-width">Ladder Width (mm)</label>
+              <input id="cfg-ladder-width" type="number" inputmode="decimal" min="150" max="1200" step="50" value="900" disabled />
+            </div>
+
+            <div class="setting-item">
+              <label for="cfg-arm-width">Support Arm Width (mm)</label>
+              <input id="cfg-arm-width" type="number" inputmode="decimal" min="20" max="150" step="1" value="50" disabled />
+            </div>
+
+            <div class="setting-item">
+              <label for="cfg-max-span">Max Span (mm)</label>
+              <input id="cfg-max-span" type="number" inputmode="decimal" min="600" max="2500" step="50" value="1300" disabled />
+            </div>
+
+            <div class="setting-item">
+              <label for="cfg-min-span">Min Span (mm)</label>
+              <input id="cfg-min-span" type="number" inputmode="decimal" min="200" max="1000" step="50" value="400" disabled />
+            </div>
+
+            <div class="setting-item">
+              <label for="cfg-max-overhang">Max End Overhang (mm)</label>
+              <input id="cfg-max-overhang" type="number" inputmode="decimal" min="100" max="600" step="10" value="300" disabled />
+            </div>
+
+            <div class="setting-item">
+              <label for="cfg-rung-buffer">Min Rung Edge Gap (mm)</label>
+              <input id="cfg-rung-buffer" type="number" inputmode="decimal" min="0" max="50" step="1" value="10" disabled />
+            </div>
+
+            <div class="setting-item setting-highlight">
+              <label for="cfg-bolt-thru">Bolt Through Rung Center</label>
+              <label class="checkbox-row">
+                <input id="cfg-bolt-thru" type="checkbox" checked disabled />
+                <span>Allow bolting through rung</span>
+              </label>
+            </div>
+
+            <div class="setting-item">
+              <label for="cfg-bolt-thru-tol">Bolt-Thru Center Tol (mm)</label>
+              <input id="cfg-bolt-thru-tol" type="number" inputmode="decimal" min="0" max="10" step="1" value="5" disabled />
+            </div>
+
+            <div class="setting-item">
+              <label for="cfg-section-len">Standard Length (mm)</label>
+              <input id="cfg-section-len" type="number" inputmode="decimal" min="1000" max="6000" step="100" value="3000" disabled />
+            </div>
+
+            <div class="setting-item">
+              <label for="cfg-min-cut">Min Cut Piece (mm)</label>
+              <input id="cfg-min-cut" type="number" inputmode="decimal" min="300" max="1500" step="50" value="600" disabled />
+            </div>
+
+            <div class="setting-item">
+              <label for="cfg-panel-phase">Panel Pattern Phase Shift (mm)</label>
+              <input id="cfg-panel-phase" type="number" inputmode="decimal" min="-2080" max="2080" step="5" value="0" disabled />
+            </div>
+          </div>
+          <p class="settings-footnote">
+            0 mm = Concrete Panel #1 Start (panel joints repeat every 2,080 mm; C-channel @ 1,300 mm into panel). Detail B baseplate: 280×150 mm, 4× Ø20 @ 220×100 mm.
+          </p>
+        </div>
+      </details>
+    </section>
+
+    <!-- 2. Status, Verification KPIs & Cut List Banner -->
+    <section id="status-section" class="card status-card"></section>
+
+    <!-- 3. Interactive Zoomable 1:1 Plan Drawing -->
+    <section id="plan-section" class="card plan-card">
+      <div class="plan-toolbar">
+        <div class="plan-heading">
+          <h2>Interactive 1:1 Plan</h2>
+          <span class="plan-tip">Scroll sideways · Tap any post to inspect or block</span>
+        </div>
+        <div class="zoom-controls">
+          <button id="btn-zoom-out" class="btn btn-sm btn-outline" type="button" aria-label="Zoom out">−</button>
+          <span id="zoom-readout" class="zoom-readout">100%</span>
+          <button id="btn-zoom-in" class="btn btn-sm btn-outline" type="button" aria-label="Zoom in">+</button>
+          <button id="btn-zoom-fit" class="btn btn-sm btn-outline" type="button">Fit</button>
+        </div>
+      </div>
+
+      <div id="plan-viewport" class="plan-viewport"></div>
+
+      <!-- Compact Plan Legend -->
+      <div class="plan-legend">
+        <span><i class="sw sw-panel"></i>Panel Joint (2,080 mm)</span>
+        <span><i class="sw sw-drill"></i>Drill Zone</span>
+        <span><i class="sw sw-nodrill"></i>No-Drill</span>
+        <span><i class="sw sw-cch"></i>C-Channel</span>
+        <span><i class="sw sw-foot"></i>280×150 Foot</span>
+        <span><i class="sw sw-bolt"></i>4× M16 Bolts</span>
+        <span><i class="sw sw-arm"></i>50 mm Arm (Clear)</span>
+        <span><i class="sw sw-bt"></i>Bolt-Thru Rung</span>
+        <span><i class="sw sw-splice"></i>N4 Splice</span>
+        <span><i class="sw sw-blocked"></i>Blocked</span>
+      </div>
+
+      <!-- Selected Post Quick Inspector & 1-Tap Block Action -->
+      <div id="post-inspector" class="post-inspector hidden"></div>
+    </section>
+
+    <!-- 4. Live Tape-Measure Set-Out List -->
+    <section id="schedule-section" class="card schedule-card">
+      <div class="section-header">
+        <h2>Tape-Measure Set-Out List</h2>
+        <span id="schedule-subtitle" class="muted-text"></span>
+      </div>
+      <div class="table-wrap">
+        <table class="setout-table">
+          <thead>
+            <tr>
+              <th class="sticky-col">Post</th>
+              <th>From Start</th>
+              <th>Panel Ref (0 mm)</th>
+              <th>Span</th>
+              <th>Nearest C-CH</th>
+              <th>Bolts (±110)</th>
+              <th>Rung Gap</th>
+              <th class="col-action">Clash?</th>
+            </tr>
+          </thead>
+          <tbody id="setout-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. N4 Splice Joint Verification Table -->
+    <section id="splice-section" class="card splice-card">
+      <div class="section-header">
+        <h2>N4 Splice Verification (Detail D · &le; 25% Span &amp; &ge; 100 mm Clear)</h2>
+      </div>
+      <div class="table-wrap">
+        <table class="setout-table splice-table">
+          <thead>
+            <tr>
+              <th>Splice</th>
+              <th>From Start</th>
+              <th>Datum (mm)</th>
+              <th>Enclosing Span</th>
+              <th>Nearest Post</th>
+              <th>% of Span</th>
+            </tr>
+          </thead>
+          <tbody id="splice-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Dedicated Multi-Strip Print / Save-as-PDF Engineering Work Sheet -->
+  <section id="print-sheet" class="print-only"></section>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
