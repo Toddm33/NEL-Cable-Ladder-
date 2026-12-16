@@ -3,7 +3,7 @@
  * Pre-caches every app asset so the calculator runs 100% offline underground/in tunnels.
  */
 
-const CACHE_NAME = "frn4-site-layout-v4";
+const CACHE_NAME = "frn4-site-layout-v7";
 const PRECACHE_URLS = [
   "./",
   "./index.html",

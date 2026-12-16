@@ -772,7 +772,7 @@ function readSettingsAndSolve() {
   state.cfg.constraints.boltThroughRungTolMm = Math.max(0, Math.min(10, Number(els.cfgBoltThruTol.value) || 0));
   state.cfg.ladder.sectionLengthMm = Math.max(1000, Math.min(6000, Number(els.cfgSectionLen.value) || 3000));
   state.cfg.ladder.minCutLengthMm = Math.max(300, Math.min(state.cfg.ladder.sectionLengthMm - 300, Number(els.cfgMinCut.value) || 600));
-  state.cfg.ceiling.patternPhaseOffsetMm = Math.max(-2080, Math.min(2080, Number(els.cfgPanelPhase.value) || 0));
+  state.cfg.ceiling.patternPhaseOffsetMm = Math.max(-2405, Math.min(2405, Number(els.cfgPanelPhase.value) || 0));
   state.mode = "pinned";
   runSolveAndRender();
 }

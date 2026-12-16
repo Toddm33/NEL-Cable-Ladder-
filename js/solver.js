@@ -14,17 +14,19 @@ export const DEFAULT_CONFIG = Object.freeze({
   ceiling: {
     datumMm: 0.0,
     patternPhaseOffsetMm: 0.0,
-    cycleLengthMm: 2080.0,
+    panelWidthMm: 2380.0,
+    panelGapMm: 25.0,
+    cycleLengthMm: 2405.0,
     permittedDrillZonesMm: [
       [290.0, 340.0],
       [490.0, 590.0],
       [790.0, 840.0],
-      [1040.0, 1090.0],
-      [1530.0, 1580.0],
-      [1780.0, 1880.0],
-      [2030.0, 2080.0],
+      [1290.0, 1340.0],
+      [1540.0, 1590.0],
+      [1790.0, 1890.0],
+      [2040.0, 2090.0],
     ],
-    cChannelPositionsMm: [1300.0],
+    cChannelPositionsMm: [1070.4],
     anchorEdgeClearanceMm: 0.0,
     strictInterior: true,
   },
@@ -139,6 +141,25 @@ export function expandDrillZones(cfg, xMin, xMax) {
   return zones;
 }
 
+export function expandPanelGaps(cfg, xMin, xMax) {
+  const datum = patternOrigin(cfg);
+  const panelW = cfg.ceiling.panelWidthMm ?? 2380.0;
+  const gapW = cfg.ceiling.panelGapMm ?? 25.0;
+  const period = cfg.ceiling.cycleLengthMm;
+  if (gapW <= 0) return [];
+  const kStart = Math.floor((xMin - datum) / period) - 1;
+  const kEnd = Math.ceil((xMax - datum) / period) + 1;
+  const gaps = [];
+  for (let k = kStart; k <= kEnd; k++) {
+    const startMm = round6(datum + k * period + panelW);
+    const endMm = round6(startMm + gapW);
+    if (endMm >= xMin - EPS && startMm <= xMax + EPS) {
+      gaps.push({ afterPanel: k + 1, startMm, endMm });
+    }
+  }
+  return gaps;
+}
+
 export function expandCChannels(cfg, xMin, xMax) {
   const datum = patternOrigin(cfg);
   const period = cfg.ceiling.cycleLengthMm;
@@ -162,7 +183,7 @@ export function expandCChannels(cfg, xMin, xMax) {
 export function nearestCChannel(xMm, cfg) {
   const datum = patternOrigin(cfg);
   const period = cfg.ceiling.cycleLengthMm;
-  const cPos = cfg.ceiling.cChannelPositionsMm[0] ?? 1300.0;
+  const cPos = cfg.ceiling.cChannelPositionsMm[0] ?? 1070.4;
   const kApprox = Math.round((xMm - datum - cPos) / period);
   let best = null;
   for (let k = kApprox - 1; k <= kApprox + 1; k++) {
@@ -904,7 +925,10 @@ function solveWithTailBalance(
   return null;
 }
 
-export function optimizeStartDatum(cfg, { totalLengthMm = 12000.0, blockedZonesMm = [] } = {}) {
+export function optimizeStartDatum(
+  cfg,
+  { totalLengthMm = 12000.0, blockedZonesMm = [], allowCuts = true } = {}
+) {
   const period = cfg.ceiling.cycleLengthMm;
   const step = cfg.solver.startSweepStepMm;
   const numSteps = Math.round(period / step);
@@ -933,6 +957,32 @@ export function optimizeStartDatum(cfg, { totalLengthMm = 12000.0, blockedZonesM
       (sol.postCount === bestSol.postCount && sol.totalCost < bestSol.totalCost - 1e-12)
     ) {
       bestSol = sol;
+    }
+  }
+
+  // If no 0-cut start exists across the full 2,405 mm bay pitch and cuts are allowed,
+  // sweep across [0, period) in 25 mm steps using strategic cuts to find the globally optimal start.
+  if (!bestSol && allowCuts) {
+    const secLen = cfg.ladder.sectionLengthMm;
+    const cutStep = 25.0;
+    const nCutSteps = Math.round(period / cutStep);
+    let bestCuts = Infinity;
+    for (let k = 0; k < nCutSteps; k++) {
+      const startMm = round6(cfg.ceiling.datumMm + k * cutStep);
+      if (startMm >= cfg.ceiling.datumMm + period - EPS) break;
+      const sol = solveLongRunStrategicCuts(cfg, startMm, totalLengthMm, { blockedZonesMm });
+      if (!sol) continue;
+      feasibleCount++;
+      const nCuts = sol.geometry.sectionLengthsMm.filter((l) => Math.abs(l - secLen) > 0.5).length;
+      if (
+        !bestSol ||
+        sol.postCount < bestSol.postCount ||
+        (sol.postCount === bestSol.postCount && nCuts < bestCuts) ||
+        (sol.postCount === bestSol.postCount && nCuts === bestCuts && sol.totalCost < bestSol.totalCost - 1e-12)
+      ) {
+        bestSol = sol;
+        bestCuts = nCuts;
+      }
     }
   }
 
@@ -1477,10 +1527,12 @@ export function solveSiteRun(
     const sweep = optimizeStartDatum(cfg, {
       totalLengthMm: effectiveLengthMm,
       blockedZonesMm,
+      allowCuts,
     });
     if (sweep.solution) {
+      const hasCuts = sweep.solution.geometry.sectionLengthsMm.some((l) => Math.abs(l - secLen) > 0.5);
       return {
-        status: "optimal_auto",
+        status: hasCuts ? "strategic_cuts" : "optimal_auto",
         solution: sweep.solution,
         report: null,
         sweep,

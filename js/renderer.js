@@ -4,7 +4,7 @@
  *  - Clean multi-strip print / Save-as-PDF engineering work sheet
  */
 
-import { expandCChannels, expandDrillZones, expandPanelJoints } from "./solver.js";
+import { expandCChannels, expandDrillZones, expandPanelGaps, expandPanelJoints } from "./solver.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -186,7 +186,27 @@ export function renderPlanStripSvg(
     }
   }
 
-  // Concrete ceiling panel joints every 2,080 mm (0 mm = Panel #1 Start)
+  // 25 mm nominal (20-30 mm) NO-DRILL inter-panel gaps between 2,380 mm concrete panels
+  for (const gap of expandPanelGaps(cfg, xLo, xHi)) {
+    if (gap.afterPanel < 1) continue;
+    const ca = Math.max(gap.startMm, xLo);
+    const cb = Math.min(gap.endMm, xHi);
+    if (cb > ca) {
+      gCeil.appendChild(
+        el("rect", {
+          x: ca,
+          y: ceilTopY - 12,
+          width: cb - ca,
+          height: ceilStripH + 24,
+          fill: "#475569",
+          stroke: "#0F172A",
+          "stroke-width": 3,
+        })
+      );
+    }
+  }
+
+  // Concrete ceiling panel starts every 2,405 mm (2,380 mm panel + 25 mm gap; 0 mm = Panel #1 Start)
   for (const pj of expandPanelJoints(cfg, xLo, xHi)) {
     const px = pj.positionMm;
     if (Math.abs(px - cfg.ceiling.datumMm) < 1e-6) continue; // Drawn prominently below as Panel #1 Start

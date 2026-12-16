@@ -18,7 +18,7 @@
   <header class="app-header no-print">
     <div class="header-left">
       <div class="app-title">FRN4-900 Site Layout</div>
-      <div class="app-subtitle">NEL 2,080 mm Ceiling · Detail B Foot · All mm</div>
+      <div class="app-subtitle">NEL 2,380 + 25 mm Panel · Detail B Foot · All mm</div>
     </div>
     <div class="header-actions">
       <span id="offline-pill" class="pill pill-neutral" title="Offline cache status">Checking…</span>
@@ -41,7 +41,7 @@
             <button id="btn-start-minus" class="btn btn-step" type="button" aria-label="Decrease start by 50 mm">−50</button>
             <input id="input-start" type="number" inputmode="decimal" step="5" value="1640" class="num-input" />
             <button id="btn-start-plus" class="btn btn-step" type="button" aria-label="Increase start by 50 mm">+50</button>
-            <button id="btn-auto-start" class="btn btn-secondary" type="button" title="Sweep [0, 2080) mm for best uncut start">
+            <button id="btn-auto-start" class="btn btn-secondary" type="button" title="Sweep [0, 2405) mm bay pitch for best start">
               Auto Best
             </button>
           </div>
@@ -190,11 +190,11 @@
 
             <div class="setting-item">
               <label for="cfg-panel-phase">Panel Pattern Phase Shift (mm)</label>
-              <input id="cfg-panel-phase" type="number" inputmode="decimal" min="-2080" max="2080" step="5" value="0" disabled />
+              <input id="cfg-panel-phase" type="number" inputmode="decimal" min="-2405" max="2405" step="5" value="0" disabled />
             </div>
           </div>
           <p class="settings-footnote">
-            0 mm = Concrete Panel #1 Start (panel joints repeat every 2,080 mm; C-channel @ 1,300 mm into panel). Detail B baseplate: 280×150 mm, 4× Ø20 @ 220×100 mm.
+            0 mm = Concrete Panel #1 Start (2,380 mm panel + 25 mm NO-DRILL gap = 2,405 mm bay; C-channel @ 1,070.4 mm into panel). Detail B baseplate: 280×150 mm, 4× Ø20 @ 220×100 mm.
           </p>
         </div>
       </details>
@@ -222,7 +222,7 @@
 
       <!-- Compact Plan Legend -->
       <div class="plan-legend">
-        <span><i class="sw sw-panel"></i>Panel Joint (2,080 mm)</span>
+        <span><i class="sw sw-panel"></i>Panel Joint (2,380 + 25 mm gap)</span>
         <span><i class="sw sw-drill"></i>Drill Zone</span>
         <span><i class="sw sw-nodrill"></i>No-Drill</span>
         <span><i class="sw sw-cch"></i>C-Channel</span>
